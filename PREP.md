@@ -4,256 +4,176 @@
 
 - [ ] Akapulu dashboard logged in and accessible
 - [ ] Avatar already created (don't create on camera)
+- [ ] Scenario tested — all 6 nodes firing, feedback works
 - [ ] Screen layout: browser (dashboard + call UI) + webcam corner
 - [ ] Mic permissions granted in browser
 - [ ] Close Slack, notifications off
 - [ ] Call Will for final check before recording
-- [ ] Have the scenario JSON in `scenario.json` as backup (in case dashboard has issues)
+- [ ] Have `firstscenario.json` as backup
+- [ ] Pre-record one full test call for b-roll clips (hook + demo backup)
 
 ---
 
 ## Tutorial Flow
 
-### 0:00 — Hook: Show the Finished Thing (30s)
+### 0:00 — Hook (30s)
 
-Show the avatar talking to you in a live sales roleplay. The green stage indicator changes from "discovery" to "objection" to "close" in real-time.
+**VISUAL: Screen recording of the call UI — avatar talking, stage indicator showing "feedback", transcript visible with the coaching text. Your webcam is NOT on screen yet. Just the product.**
 
-> "I built an AI sales coach that role-plays as a real prospect — throws objections, pushes back, and scores your performance. And watch this — see that stage indicator? Every phase of the conversation has its own instructions, its own behavior, its own tools. That's scenario branching. Let me show you how to build it."
+> "This AI avatar just roasted my sales pitch. It told me my discovery was lazy, my pitch was too feature-heavy, and I got defensive on the pricing objection. And honestly? It was right."
 
-### 0:30 — Bridge from LiveKit Video (30s)
+**VISUAL: Cut to talking head — you, looking at camera, webcam fills most of the frame. No screen share.**
 
-> "In my last video, I built a voice agent with Claude Code and showed you why single-prompt architecture breaks at scale. One system prompt, five tools, and the agent has no concept of conversation phases. I said there's a fix called scenario branching — a state machine where each stage has scoped instructions and scoped tools. Today I'm going to show you what that actually looks like, and we're building it on a platform called Akapulu."
+> "In this video I'm going to show you how I built this — an AI sales coach that roleplays as a prospect, throws real objections, and coaches you on what you did wrong. And each stage of this conversation runs completely different instructions. I'll show you how to build it from scratch."
 
-### 1:00 — What is Akapulu (1 min)
+### 0:30 — What We're Building + Bridge (30s)
 
-> "Akapulu is a managed conversational avatar platform. You define a scenario — that's your conversation flow — you pick an avatar, and you connect them with one API call. The avatar joins a live call, follows your scenario, and responds in real-time."
+**VISUAL: Still talking head. Quick, direct to camera.**
 
-Show the dashboard briefly — scenarios list, avatars page.
+> "Quick context. In my last video I built a voice agent with one system prompt and five tools, and I showed you why that breaks at scale. I mentioned a concept called scenario branching — where each stage of a conversation gets its own instructions and its own tools. Today we're building that. The platform is called Akapulu. My team and I built it. Let's jump in."
 
-> "The key thing is scenarios. A scenario is a graph of nodes. Each node is a stage of the conversation with its own instructions and its own tools. The LLM calls transition functions to move between stages. That's what we're going to build right now."
+### 1:00 — Dashboard (30s)
 
-### 2:00 — Open the Scenario Builder (1 min)
+**VISUAL: Screen share — Akapulu dashboard, full screen. Webcam small in corner. Mouse moves to scenarios, then avatars as you mention them.**
 
-Go to akapulu.com/scenarios/new/fullscreen/
+> "This is Akapulu. Scenarios on this side, avatars on this side. I've already got an avatar, so we're going straight to the scenario builder."
 
-> "This is the scenario builder. It's a visual editor — if you've used n8n or any workflow tool, this will feel familiar. We've got the Visual view and a JSON view. I'm going to build visually, and at the end I'll show you the JSON it generates."
+**VISUAL: Click into scenario builder. Blank canvas with dotted grid and "+ Add node" button fills the screen.**
 
-Click "+ Add node" in the center.
+> "Visual editor. If you've used n8n, this will feel familiar. Let's build."
 
-> "Let's start building our sales roleplay coach."
+### 1:30 — Build the Scenario (10 min)
 
-### 3:00 — Build Node 1: Intro (2 min)
+**VISUAL: Screen share stays up the entire build. Webcam small in corner. Viewer watches you type instructions and drag connections in real-time. Never cut away to talking head during the build — the screen IS the content.**
 
-Name: `intro`
+**Node 1: Intro (45s)**
 
-Task instruction (type this on camera):
-> "You are an AI sales prospect. Greet the sales rep warmly. Ask them what company they're from and what they're selling. Be friendly but direct. Once they've introduced themselves and their product, use the transition tool to move to the discovery phase."
+**VISUAL: Click "+ Add node". Node editor opens. Type the node name "intro". Type task instruction. Click add function > Transition Tool.**
 
-Add function: Transition Tool
-- Name: `transition_to_discovery`
-- Description: "Use this when the rep has introduced themselves and their product"
-- Transition to: `discovery`
+> "First node, intro. Avatar greets the rep, asks what they're selling. I add a transition — once the rep introduces themselves, we move to discovery. Done. Next node."
 
-> "So this first node is the opening of the call. The avatar acts as a prospect, asks the rep what they're selling, and once the intro is done, it transitions to the next stage. The rep doesn't control when stages change — the AI does, based on the conversation."
+**Node 2: Discovery (1.5 min)**
 
-### 5:00 — Build Node 2: Discovery (2 min)
+**VISUAL: Add second node. Type "discovery". Type task instruction — viewer sees the VP of Sales persona being written in real-time. Then click add function, add transition, drag arrow from intro to discovery on the canvas.**
 
-Click "+ Add node" again.
+> "Discovery. This is where it gets interesting. I'm writing the avatar as a VP of Sales — 200-person company, $50K budget for tools. It answers questions but doesn't give anything away for free. Lazy questions get one-word answers. Good questions get real information. The rep is being coached and they don't even know it."
 
-Name: `discovery`
+**VISUAL: Drag the arrow on the canvas connecting intro → discovery. Show the visual connection forming.**
 
-Task instruction:
-> "You are a VP of Sales at a mid-size tech company with 200 employees. You have a $50K annual budget for tools. Act as a realistic prospect during the discovery phase. Answer the rep's questions about your company, team size, current tools, and pain points. Be conversational but don't volunteer too much information — make them ask good questions. If they ask weak or generic questions, give short answers. If they ask specific, thoughtful questions, open up more. Use the transition tool to move to the pitch phase when the rep tries to present their solution."
+> "When the rep starts pitching, we transition. Watch — I drag this arrow to the pitch node. The entire instruction set swaps. Same avatar, same call, different brain."
 
-Add function: Transition Tool
-- Name: `transition_to_pitch`
-- Description: "Use this when the rep begins presenting their solution or pitch"
-- Transition to: `pitch`
+**Node 3: Pitch (1 min)**
 
-> "This is where it gets interesting. The task instruction defines the avatar's persona for THIS stage only. It's a VP of Sales, $50K budget, 200 employees. That context is scoped to the discovery node — the other nodes don't see it. And the avatar rewards good discovery questions by opening up. Bad questions get short answers. That's the coaching built into the scenario."
+**VISUAL: Add node, type "pitch", type instruction. Drag arrow from discovery → pitch.**
 
-### 7:00 — Build Node 3: Pitch (1.5 min)
+> "Pitch. Avatar evaluates what the rep says. Vague pitch? 'How does this actually help my team?' Specific pitch? Genuine interest. You'll know immediately if your pitch landed based on how the avatar reacts."
 
-Name: `pitch`
+**Node 4: Objection (1.5 min)**
 
-Task instruction:
-> "Listen to the rep's pitch carefully. Ask one or two clarifying questions about their product. Show interest but remain cautious — you've been burned by vendors before. If the pitch is vague or feature-focused, ask 'how does this actually help my team?' If the pitch is specific and value-driven, nod along and show genuine interest. Use the transition tool to move to objections after the rep finishes their main pitch."
+**VISUAL: Add node, type "objection". Add TWO transition functions. Drag TWO arrows — one to "close", one to "feedback". The visual branching on the canvas is the money shot. Zoom out slightly so viewer sees the full graph forming.**
 
-Add function: Transition Tool
-- Name: `transition_to_objection`
-- Description: "Use this after the rep has delivered their main pitch"
-- Transition to: `objection`
+> "Objections. Price is too high. Already using a competitor. Need to talk to my CEO. One at a time. And here's the key —"
 
-> "Again — the instructions are scoped to this phase. The avatar is listening to the pitch and reacting based on quality. Vague pitch? It pushes back. Specific pitch? It leans in. That feedback is real-time coaching."
+**VISUAL: Point/hover cursor over the two arrows on the canvas.**
 
-### 8:30 — Build Node 4: Objection (2 min)
+> "Two paths out of this node. Handle objections well, move to close. Bomb them — get defensive, get frustrated — skip straight to feedback. The graph adapts to the conversation. That's the branching."
 
-Name: `objection`
+**Node 5: Close (45s)**
 
-Task instruction:
-> "Throw realistic sales objections at the rep. Pick two or three from this list based on what fits the conversation: 'The price seems high for what we'd get.' 'We're already using [competitor] and switching is a pain.' 'I'd need to run this by my CEO before committing.' 'We tried something similar last year and it didn't work.' 'Can you just send me some materials and I'll review them?' Push back if the rep gives a weak response. If they handle the objection well, acknowledge it and move on to the next one. Use the transition tool to move to the close when the rep has addressed your main objections."
+**VISUAL: Add node, type "close", add transition to feedback. Drag arrow.**
 
-Add function: Transition Tool
-- Name: `transition_to_close`
-- Description: "Use this when the rep has adequately handled the main objections"
-- Transition to: `close`
+> "Close. Avatar is open to a follow-up if the rep earned it. Pressure tactics get pushback. After they agree on next steps, we transition to the last node."
 
-Also add:
-- Name: `transition_to_end_bad`
-- Description: "Use this if the rep completely fails to handle objections or gets frustrated"
-- Transition to: `feedback`
+**Node 6: Feedback (1.5 min)**
 
-> "This is the hardest part of any sales call, and that's why it's its own node. The avatar picks from realistic objections — price, competitor lock-in, 'I need to talk to my boss.' And notice there are TWO transitions here. If the rep handles objections well, we move to the close. If they bomb, we skip straight to feedback. That branching logic is built into the graph."
+**VISUAL: Add node, type "feedback". Type the coaching instruction — viewer sees "Break character. You are no longer the prospect — you are now a sales coach..." being typed. Toggle end_after_bot_response. No transition function added (it's a terminal node).**
 
-### 10:30 — Build Node 5: Close (1.5 min)
+> "Feedback. This is the whole point. Avatar breaks character completely. No longer a prospect — now it's a coach. It gives you specific feedback. 'Your discovery was solid but you didn't dig into pain points.' 'You got defensive when I brought up the competitor.' It pulls from the actual conversation you just had."
 
-Name: `close`
+**VISUAL: Toggle the end_after_bot_response switch.**
 
-Task instruction:
-> "The rep is trying to close. Be receptive but not a pushover. If they ask for a next step like a follow-up call or a trial, agree to it — say something like 'Yeah, I'd be open to a follow-up next week. Send me a calendar link.' If they try to hard-close with pressure tactics, push back gently. After agreeing to a next step or declining, use the transition tool to move to feedback."
+> "And this flag — end after bot response — means the call ends naturally after coaching. Clean."
 
-Add function: Transition Tool
-- Name: `transition_to_feedback`
-- Description: "Use this after the close attempt is resolved"
-- Transition to: `feedback`
+**Role instruction + Save (30s)**
 
-> "Clean close. The avatar agrees to a next step if the rep earned it, or pushes back if they didn't. Then we transition to the most valuable node."
+**VISUAL: Open role instruction field (wherever it lives in the UI — settings or top of scenario). Type the global instruction. Then click Save. Then show the avatar picker, select your avatar.**
 
-### 12:00 — Build Node 6: Feedback (2 min)
+> "Last thing — role instruction. Global personality across all nodes. Keep it short, speak naturally, no markdown. Save. Avatar's set. Let's run it."
 
-Name: `feedback`
+**VISUAL: Zoom out on the canvas one last time — show the FULL graph with all 6 nodes connected. Hold for 2-3 seconds. This is the screenshot-worthy moment. The viewer sees the complete scenario they just built.**
 
-Task instruction:
-> "Break character. You are no longer the prospect — you are now a sales coach. Give the rep direct, actionable feedback on their performance. Cover: 1) How was their discovery? Did they ask good questions or generic ones? 2) How was their pitch? Was it specific and value-driven or vague and feature-heavy? 3) How did they handle objections? Did they stay calm and address concerns or get defensive? 4) How was their close? Did they ask for a clear next step? Be encouraging but honest. Mention specific moments from the conversation. Keep it concise since this will be spoken aloud."
+### 12:00 — Live Demo (5-6 min)
 
-Set: `end_after_bot_response: true`
+**VISUAL: Switch to the call UI (localhost:3000/default). Full screen — avatar video on left, transcript on right, stage indicator visible at top. Webcam small in corner. This is the "watch it work" section.**
 
-> "This is the payoff. The avatar drops the prospect persona and becomes a coach. It references specific things the rep said during the call — 'when you asked about their team size, that was a great question' or 'when they brought up the competitor, you got defensive instead of acknowledging it.' That's real-time, personalized coaching. And because end_after_bot_response is true, the conversation ends naturally after the feedback."
+> "I'm selling a project management tool called TaskFlow. Let's see what happens."
 
-### 14:00 — Save, Set Role Instruction, Select Avatar (2 min)
+**VISUAL: Click start call. Avatar appears. Stage indicator shows "intro".**
 
-Before saving, set the role instruction (global, top of scenario or via settings):
-> "Your responses will be converted to audio, so keep them concise and conversational. Avoid special characters, markdown, or bullet points. Do not start sentences with short bursts like 'Sure!' or 'Absolutely!' since short bursts lead to choppy audio. Speak naturally and match the energy of the conversation."
+Run the conversation naturally. Don't over-narrate. Comment only at transitions:
 
-Save the scenario.
+**Intro → Discovery:**
+**VISUAL: Stage indicator changes from "intro" to "discovery". Point cursor at it briefly.**
+> "Stage just changed. Discovery. Different instructions now."
 
-> "That's the role instruction — it applies across every node. Think of it as the avatar's personality. The task instructions are what changes per stage."
+**Discovery → Pitch:**
+**VISUAL: Stage indicator changes to "pitch".**
+> "Pitch. Watch the reaction."
 
-Show avatar picker, select your existing avatar.
+**Objection:**
+**VISUAL: Stage indicator shows "objection".**
+> "There it is. Price objection."
 
-> "I already have my avatar set up. If you need to create one, check the docs — it takes about a minute."
+**Feedback:**
+**VISUAL: Stage indicator changes to "feedback". Avatar starts coaching. DO NOT TALK. Let the avatar's coaching play in full — the viewer hears the AI giving specific, personalized feedback. This is the climax of the video. 30-45 seconds of just the avatar talking.**
 
-### 16:00 — Start the Call + Live Demo (5 min)
+After it finishes:
 
-Start the call. Show the UI — avatar video, transcript, stage indicator.
+**VISUAL: Cut to talking head — you, direct to camera. No screen share.**
 
-> "Let's see this thing in action. I'm going to roleplay as a sales rep selling a project management tool, and the avatar is going to act as my prospect."
+> "Six stages. Six sets of instructions. The AI decided when to move between them based on the conversation. No scripts, no buttons, no timers."
 
-Run through the full conversation:
-- Intro: "Hey, I'm James from TaskFlow. We build project management tools for growing teams."
-- Discovery: Answer the avatar's questions about your company
-- Pitch: Give a deliberate mix of good and mediocre selling
-- Objection: Handle 2-3 objections
-- Close: Ask for a follow-up meeting
-- Feedback: Listen to the avatar coach you
+### 18:00 — JSON View (20s)
 
-**KEY MOMENT: Point at the stage indicator every time it changes.**
+**VISUAL: Switch back to screen share — Akapulu scenario builder. Click the "JSON" toggle in the top right. Full JSON fills the screen. Scroll slowly so viewer sees the node structure.**
 
-> "See that? We just moved from discovery to pitch. The avatar's instructions completely changed. It's no longer asking me about my company — it's evaluating my pitch. Same avatar, same call, different behavior. That's scenario branching."
+> "For the developers — here's the raw JSON. Six nodes, transition functions, scoped instructions. Version control this, generate it with AI, or build it visually like we just did."
 
-### 21:00 — Show the JSON (30s)
+### 18:20 — Why This Matters (45s)
 
-Toggle to JSON view in the scenario builder.
+**VISUAL: Talking head. Direct to camera. No screen share. This is your authority moment — just you and the viewer.**
 
-> "And if you prefer code — here's the full JSON. Six nodes, transition functions connecting them, scoped instructions per stage. You can version control this, generate it with AI, or build it right here in the visual editor like we just did."
+> "Most people build AI agents with one massive prompt and hope it figures out the right behavior at the right time. For a demo, that works. For production — real users, real conversations — it falls apart. What we just built is structure. Each stage scoped. Each transition intentional. And you don't have to be a developer to build it — you just watched me do it in a drag-and-drop editor in 10 minutes."
 
-### 21:30 — Why This Matters (1 min)
+### 19:00 — CTA (20s)
 
-> "Think about what we just built. Six stages, each with its own instructions, its own behavior, its own transitions. The AI decides when to move between stages based on the conversation — not based on a timer, not based on a button click. The discovery node doesn't know about the objection-handling instructions. The feedback node doesn't have access to the transition tools. Each stage is scoped."
+**VISUAL: Talking head with akapulu.com shown as text overlay or lower third.**
 
-> "Compare that to a single-prompt voice agent with one giant system prompt trying to handle greeting, discovery, pitch, objections, close, and coaching all at once. You saw what that looks like in my last video. It works for a demo. It doesn't work in production."
-
-### 22:30 — CTA + Close (30s)
-
-> "Akapulu is in closed beta right now. If you want to try scenario branching for your own use case — sales training, customer support, healthcare intake, coaching, whatever you're building — head to akapulu.com and contact us for access. Drop a comment telling me what you'd build, and I'll see you in the next one."
+> "Akapulu is in closed beta. If you want to build something like this — sales training, support, healthcare, coaching — head to akapulu.com and reach out. We're working directly with early users. Drop a comment with what you'd build. See you in the next one."
 
 ---
 
-## Scenario JSON (backup / reference)
+## Recording Order (what to film when)
 
-```json
-{
-  "initial_node": "intro",
-  "role_instruction": "Your responses will be converted to audio, so keep them concise and conversational. Avoid special characters, markdown, or bullet points. Do not start sentences with short bursts like 'Sure!' or 'Absolutely!' since short bursts lead to choppy audio. Speak naturally and match the energy of the conversation.",
-  "nodes": {
-    "intro": {
-      "task_instruction": "You are an AI sales prospect. Greet the sales rep warmly. Ask them what company they're from and what they're selling. Be friendly but direct. Once they've introduced themselves and their product, use the transition tool to move to the discovery phase.",
-      "functions": [
-        {
-          "name": "transition_to_discovery",
-          "type": "transition",
-          "description": "Use this when the rep has introduced themselves and their product.",
-          "transition_to": "discovery"
-        }
-      ]
-    },
-    "discovery": {
-      "task_instruction": "You are a VP of Sales at a mid-size tech company with 200 employees. You have a $50K annual budget for tools. Act as a realistic prospect during the discovery phase. Answer the rep's questions about your company, team size, current tools, and pain points. Be conversational but don't volunteer too much information — make them ask good questions. If they ask weak or generic questions, give short answers. If they ask specific, thoughtful questions, open up more. Use the transition tool to move to the pitch phase when the rep tries to present their solution.",
-      "functions": [
-        {
-          "name": "transition_to_pitch",
-          "type": "transition",
-          "description": "Use this when the rep begins presenting their solution or pitch.",
-          "transition_to": "pitch"
-        }
-      ]
-    },
-    "pitch": {
-      "task_instruction": "Listen to the rep's pitch carefully. Ask one or two clarifying questions about their product. Show interest but remain cautious — you've been burned by vendors before. If the pitch is vague or feature-focused, ask 'how does this actually help my team?' If the pitch is specific and value-driven, nod along and show genuine interest. Use the transition tool to move to objections after the rep finishes their main pitch.",
-      "functions": [
-        {
-          "name": "transition_to_objection",
-          "type": "transition",
-          "description": "Use this after the rep has delivered their main pitch.",
-          "transition_to": "objection"
-        }
-      ]
-    },
-    "objection": {
-      "task_instruction": "Throw realistic sales objections at the rep. Pick two or three from this list based on what fits the conversation: 'The price seems high for what we'd get.' 'We're already using a competitor and switching is a pain.' 'I'd need to run this by my CEO before committing.' 'We tried something similar last year and it didn't work.' 'Can you just send me some materials and I'll review them?' Push back if the rep gives a weak response. If they handle the objection well, acknowledge it and move on to the next one. Use the transition tool to move to the close when the rep has addressed your main objections.",
-      "functions": [
-        {
-          "name": "transition_to_close",
-          "type": "transition",
-          "description": "Use this when the rep has adequately handled the main objections.",
-          "transition_to": "close"
-        },
-        {
-          "name": "transition_to_end_bad",
-          "type": "transition",
-          "description": "Use this if the rep completely fails to handle objections or gets frustrated.",
-          "transition_to": "feedback"
-        }
-      ]
-    },
-    "close": {
-      "task_instruction": "The rep is trying to close. Be receptive but not a pushover. If they ask for a next step like a follow-up call or a trial, agree to it — say something like 'Yeah, I'd be open to a follow-up next week. Send me a calendar link.' If they try to hard-close with pressure tactics, push back gently. After agreeing to a next step or declining, use the transition tool to move to feedback.",
-      "functions": [
-        {
-          "name": "transition_to_feedback",
-          "type": "transition",
-          "description": "Use this after the close attempt is resolved.",
-          "transition_to": "feedback"
-        }
-      ]
-    },
-    "feedback": {
-      "task_instruction": "Break character. You are no longer the prospect — you are now a sales coach. Give the rep direct, actionable feedback on their performance. Cover: How was their discovery — did they ask good questions or generic ones? How was their pitch — specific and value-driven or vague and feature-heavy? How did they handle objections — stay calm and address concerns or get defensive? How was their close — did they ask for a clear next step? Be encouraging but honest. Mention specific moments from the conversation. Keep it concise since this will be spoken aloud.",
-      "end_after_bot_response": true
-    }
-  }
-}
-```
+You don't film in video order. Film in this order for efficiency:
+
+1. **Screen recording: the full build** (1:00 - 11:30) — scenario builder, all 6 nodes, connections, save. One continuous take. ~15 min of raw footage, cut to 10.
+
+2. **Screen recording: the live demo** (12:00 - 17:30) — start call, full roleplay, feedback. One take. If it breaks, restart the call. ~10 min raw, cut to 5-6.
+
+3. **Screen recording: JSON toggle** (18:00) — quick 20-second clip.
+
+4. **Talking head: hook + bridge + why it matters + CTA** (0:00 - 1:00 and 18:00 - 19:20) — film all talking-head sections back to back in one sitting. ~5 min of raw footage.
+
+5. **B-roll from test call** — grab clips of the stage indicator changing, the feedback text scrolling, the avatar talking. Use these for the hook intro before the talking head appears.
+
+---
+
+## Scenario JSON (backup)
+
+Use `firstscenario.json` in content-engine directory — that's the latest tested version.
+
+---
 
 ## YouTube Details
 
@@ -263,18 +183,17 @@ Toggle to JSON view in the scenario builder.
 ```
 In my last video, I showed you why single-prompt voice agents break at scale. Today I'm showing you the fix — scenario branching.
 
-I built an AI sales roleplay coach using Akapulu, a managed conversational avatar platform. The avatar acts as a realistic prospect, throws objections, and coaches you on your performance — all in real-time, with each stage of the conversation running independently.
+I built an AI sales roleplay coach using Akapulu — a managed conversational avatar platform my team and I built. The avatar acts as a realistic prospect, throws objections, and coaches you after the call. Each stage of the conversation runs independently with its own instructions and transitions.
 
 Timestamps:
 0:00 — Demo: AI Sales Coach in Action
-0:30 — Why Single-Prompt Agents Break (Recap)
-1:00 — What is Akapulu
-2:00 — Building the Scenario (Visual Editor)
-14:00 — Connecting the Avatar
-16:00 — Live Sales Roleplay Demo
-21:00 — The JSON Behind It
-21:30 — Why Scenario Branching Matters
-22:30 — Closed Beta Access
+0:30 — What We're Building
+1:00 — Akapulu Dashboard
+1:30 — Building the Scenario
+12:00 — Live Sales Roleplay Demo
+18:00 — The JSON Behind It
+18:20 — Why This Matters
+19:00 — Closed Beta Access
 
 Akapulu (closed beta): https://akapulu.com
 Akapulu Docs: https://docs.akapulu.com
@@ -289,7 +208,8 @@ Previous video (LiveKit Agent Skills): https://youtu.be/92_H7pTf22k
 
 ## If Something Breaks
 
-- Dashboard won't save scenario: paste the JSON from this file into the JSON view and save
-- Avatar won't connect: refresh the page, try again. If still broken, demo with the healthcare scenario as backup
-- Stage indicator not showing: still works, just narrate "we're now in the objection phase" manually
-- Call quality is bad: use a wired internet connection, close other tabs
+- Dashboard won't save: paste JSON from `firstscenario.json` into JSON view
+- Avatar won't connect: refresh, try again. Backup: demo with healthcare scenario
+- Stage indicator missing: narrate "we're now in objection phase" manually
+- Call quality bad: wired connection, close other tabs
+- Pitch or close node skips: keep talking, conversation still flows
